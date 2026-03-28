@@ -1,0 +1,7 @@
+{
+  "name": "Alba Ways",
+  "description": "AI-powered tourism intelligence platform for travel agencies. Smart search, hidden gem detection, and branded itinerary generation.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

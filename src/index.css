@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@theme {
+  --font-serif: "Inter", sans-serif;
+  --font-display: "Inter", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --color-sand: #121212;
+  --color-sand-dark: #2A2A2A;
+  --color-ink: #FFFFFF;
+  --color-ink-soft: #E0E0E0;
+  --color-gold: #FF8C00;
+  --color-gold-light: #FFA500;
+  --color-teal: #FF8C00;
+  --color-teal-light: #FF9900;
+  --color-cream: #1E1E1E;
+  --color-muted: #A0A0A0;
+  --color-accent-red: #FF3366;
+  --color-white: #18181B;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-sand);
+  color: var(--color-ink);
+  min-height: 100vh;
+}
+
+.markdown-body h1 {
+  font-family: var(--font-sans);
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--color-ink);
+}
+
+.markdown-body h2 {
+  font-family: var(--font-sans);
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  color: var(--color-gold);
+}
+
+/* Subtle grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.15;
+}
+
+.markdown-body p {
+  margin-bottom: 1rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+.markdown-body ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+  color: var(--color-ink-soft);
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(18, 18, 18, 0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 140, 0, 0.2);
+  }
+}
