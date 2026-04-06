@@ -8,6 +8,60 @@ import ReactMarkdown from "react-markdown";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 
+const locationsData: Record<string, Record<string, string[]>> = {
+  "Africa": {
+    "Egypt": ["Cairo", "Alexandria", "Luxor", "Aswan"],
+    "Morocco": ["Marrakech", "Casablanca", "Fes", "Chefchaouen"],
+    "South Africa": ["Cape Town", "Johannesburg", "Durban", "Pretoria"],
+    "Kenya": ["Nairobi", "Mombasa"],
+    "Tanzania": ["Dar es Salaam", "Zanzibar City", "Arusha"]
+  },
+  "Asia": {
+    "Japan": ["Tokyo", "Kyoto", "Osaka", "Hokkaido", "Okinawa"],
+    "Thailand": ["Bangkok", "Chiang Mai", "Phuket", "Koh Samui"],
+    "UAE": ["Dubai", "Abu Dhabi", "Sharjah"],
+    "Indonesia": ["Bali", "Jakarta", "Yogyakarta"],
+    "Vietnam": ["Hanoi", "Ho Chi Minh City", "Da Nang", "Hoi An"],
+    "India": ["Delhi", "Mumbai", "Jaipur", "Goa", "Kerala"]
+  },
+  "Europe": {
+    "France": ["Paris", "Lyon", "Marseille", "Nice", "Bordeaux"],
+    "Italy": ["Rome", "Milan", "Venice", "Florence", "Naples", "Amalfi Coast"],
+    "Spain": ["Madrid", "Barcelona", "Seville", "Valencia", "Ibiza"],
+    "UK": ["London", "Edinburgh", "Manchester", "Bath"],
+    "Greece": ["Athens", "Santorini", "Mykonos", "Crete"],
+    "Germany": ["Berlin", "Munich", "Hamburg", "Frankfurt"],
+    "Portugal": ["Lisbon", "Porto", "Faro", "Sintra"]
+  },
+  "North America": {
+    "USA": ["New York", "Los Angeles", "Chicago", "Miami", "Las Vegas", "San Francisco"],
+    "Canada": ["Toronto", "Vancouver", "Montreal", "Banff", "Quebec City"],
+    "Mexico": ["Mexico City", "Cancun", "Guadalajara", "Tulum", "Oaxaca"]
+  },
+  "South America": {
+    "Brazil": ["Rio de Janeiro", "São Paulo", "Salvador"],
+    "Argentina": ["Buenos Aires", "Mendoza", "Patagonia"],
+    "Peru": ["Lima", "Cusco", "Arequipa"],
+    "Colombia": ["Bogotá", "Medellín", "Cartagena"],
+    "Chile": ["Santiago", "Valparaíso"]
+  },
+  "Oceania": {
+    "Australia": ["Sydney", "Melbourne", "Brisbane", "Perth", "Gold Coast"],
+    "New Zealand": ["Auckland", "Wellington", "Queenstown", "Christchurch"],
+    "Fiji": ["Nadi", "Suva"]
+  }
+};
+
+const allCountries = Object.entries(locationsData).flatMap(([continent, countries]) => 
+  Object.keys(countries).map(country => ({ continent, country }))
+).sort((a, b) => a.country.localeCompare(b.country));
+
+const allCities = Object.entries(locationsData).flatMap(([continent, countries]) => 
+  Object.entries(countries).flatMap(([country, cities]) => 
+    cities.map(city => ({ continent, country, city }))
+  )
+).sort((a, b) => a.city.localeCompare(b.city));
+
 export default function App() {
   const [view, setView] = useState<"search" | "results" | "itinerary" | "guide" | "mapInsights" | "settings" | "test">("search");
   const [mapInsights, setMapInsights] = useState<string>("");
@@ -76,7 +130,7 @@ export default function App() {
   const dynamicFilterCategories = getDynamicFilterCategories();
 
   const filterOptions: Record<string, string[]> = {
-    accommodationType: ['Hotel', 'Hostel', 'Cabin', 'Villa', 'Resort', 'Apartment', 'Boutique Stay', 'Glamping', 'Guesthouse'],
+    accommodationType: ['Hotel', 'Hostel', 'Cabin', 'Villa', 'Resort', 'Apartment', 'Boutique Stay', 'Glamping', 'Guesthouse', 'Hacienda'],
     price: ['Budget', 'Mid-range', 'Luxury', 'Premium', 'Custom price range'],
     experienceType: ['Adventure', 'Cultural', 'Gastronomic / Food', 'Wellness', 'Nature', 'Entertainment', 'Educational', 'Luxury', 'Family-friendly'],
     duration: ['1-2 hours', 'Half-day', 'Full-day', 'Multi-day'],
@@ -174,6 +228,11 @@ export default function App() {
   };
 
   const filteredProviders = providers.filter(p => {
+    // Validation Rule: Do not display accommodation results if Accommodation Type field is empty or undefined.
+    if (p.type === 'accommodation' && !p.accommodationType) {
+      return false;
+    }
+
     // Base type filter
     if (activeFilter !== 'all') {
       if (activeFilter === 'hidden_gem') {
@@ -192,11 +251,11 @@ export default function App() {
           const providerValue = (p as any)[category];
           if (Array.isArray(providerValue)) {
             // Check if any of the selected values are in the provider's array
-            if (!values.some(v => providerValue.includes(v))) {
+            if (!values.some(v => providerValue.some((pv: string) => pv.toLowerCase().trim() === v.toLowerCase().trim()))) {
               return false;
             }
           } else {
-            if (!providerValue || !values.includes(providerValue)) {
+            if (!providerValue || !values.some(v => v.toLowerCase().trim() === String(providerValue).toLowerCase().trim())) {
               return false;
             }
           }
@@ -403,10 +462,6 @@ export default function App() {
 
         {/* Cascading Sub-filters */}
         {dynamicFilterCategories[activeFilter]?.map((category, index) => {
-          const prevCategory = index > 0 ? dynamicFilterCategories[activeFilter][index - 1] : null;
-          const isPrevSelected = prevCategory ? (selectedFilters[prevCategory]?.length > 0) : true;
-          if (!isPrevSelected) return null;
-
           let options = filterOptions[category];
           if (category === 'neighborhood') {
             const cityKey = Object.keys(neighborhoodsByCity).find(k => k.toLowerCase() === query.city.toLowerCase());
@@ -429,7 +484,7 @@ export default function App() {
           
           if (!options || options.length === 0) return null;
 
-          const isMulti = ['platform', 'contentType', 'tags', 'secondaryLinks', 'transferOptions'].includes(category);
+          const isMulti = ['neighborhood', 'platform', 'contentType', 'tags', 'secondaryLinks', 'transferOptions'].includes(category);
           const selected = selectedFilters[category] || [];
 
           return (
@@ -570,35 +625,77 @@ export default function App() {
 
               <div className="w-full bg-white p-4 rounded-xl shadow-2xl shadow-ink/5 border border-sand-dark space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="flex items-center gap-3 px-6 py-4 bg-cream rounded-2xl border border-sand-dark">
-                    <Globe className="w-5 h-5 text-gold" />
-                    <input 
-                      type="text" 
-                      placeholder="Continent"
-                      className="w-full bg-transparent border-none outline-none text-sm font-medium"
+                  <div className="flex items-center gap-3 px-6 py-4 bg-cream rounded-2xl border border-sand-dark relative">
+                    <Globe className="w-5 h-5 text-gold shrink-0" />
+                    <select
+                      className="w-full bg-transparent border-none outline-none text-sm font-medium appearance-none cursor-pointer"
                       value={query.continent}
-                      onChange={(e) => setQuery({ ...query, continent: e.target.value })}
-                    />
+                      onChange={(e) => setQuery({ ...query, continent: e.target.value, country: "", city: "" })}
+                    >
+                      <option value="" className="bg-cream text-ink">All Continents</option>
+                      {Object.keys(locationsData).map(c => (
+                        <option key={c} value={c} className="bg-cream text-ink">{c}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-muted absolute right-6 pointer-events-none" />
                   </div>
-                  <div className="flex items-center gap-3 px-6 py-4 bg-cream rounded-2xl border border-sand-dark">
-                    <MapPin className="w-5 h-5 text-gold" />
-                    <input 
-                      type="text" 
-                      placeholder="Country"
-                      className="w-full bg-transparent border-none outline-none text-sm font-medium"
+                  <div className="flex items-center gap-3 px-6 py-4 bg-cream rounded-2xl border border-sand-dark relative">
+                    <MapPin className="w-5 h-5 text-gold shrink-0" />
+                    <select
+                      className="w-full bg-transparent border-none outline-none text-sm font-medium appearance-none cursor-pointer"
                       value={query.country}
-                      onChange={(e) => setQuery({ ...query, country: e.target.value })}
-                    />
+                      onChange={(e) => {
+                        const selectedCountry = e.target.value;
+                        if (selectedCountry) {
+                          const countryData = allCountries.find(c => c.country === selectedCountry);
+                          if (countryData) {
+                            setQuery({ ...query, continent: countryData.continent, country: selectedCountry, city: "" });
+                            return;
+                          }
+                        }
+                        setQuery({ ...query, country: selectedCountry, city: "" });
+                      }}
+                    >
+                      <option value="" className="bg-cream text-ink">All Countries</option>
+                      {(query.continent 
+                        ? allCountries.filter(c => c.continent === query.continent)
+                        : allCountries
+                      ).map(c => (
+                        <option key={c.country} value={c.country} className="bg-cream text-ink">{c.country}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-muted absolute right-6 pointer-events-none" />
                   </div>
-                  <div className="flex items-center gap-3 px-6 py-4 bg-cream rounded-2xl border border-sand-dark">
-                    <Building2 className="w-5 h-5 text-gold" />
-                    <input 
-                      type="text" 
-                      placeholder="City"
-                      className="w-full bg-transparent border-none outline-none text-sm font-medium"
+                  <div className="flex items-center gap-3 px-6 py-4 bg-cream rounded-2xl border border-sand-dark relative">
+                    <Building2 className="w-5 h-5 text-gold shrink-0" />
+                    <input
+                      type="text"
+                      list="cities-list"
+                      placeholder="Enter City"
+                      className="w-full bg-transparent border-none outline-none text-sm font-medium placeholder:text-ink/50"
                       value={query.city}
-                      onChange={(e) => setQuery({ ...query, city: e.target.value })}
+                      onChange={(e) => {
+                        const selectedCity = e.target.value;
+                        if (selectedCity) {
+                          const cityData = allCities.find(c => c.city.toLowerCase() === selectedCity.toLowerCase());
+                          if (cityData) {
+                            setQuery({ ...query, continent: cityData.continent, country: cityData.country, city: selectedCity });
+                            return;
+                          }
+                        }
+                        setQuery({ ...query, city: selectedCity });
+                      }}
                     />
+                    <datalist id="cities-list">
+                      {(query.country 
+                        ? allCities.filter(c => c.country === query.country)
+                        : query.continent
+                        ? allCities.filter(c => c.continent === query.continent)
+                        : allCities
+                      ).map(c => (
+                        <option key={c.city} value={c.city} />
+                      ))}
+                    </datalist>
                   </div>
                 </div>
 
@@ -727,7 +824,9 @@ export default function App() {
                                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                                   <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
                                     <div className="text-ink">
-                                      <div className="text-[10px] font-bold uppercase tracking-widest opacity-80">{p.category || p.type}</div>
+                                      <div className="text-[10px] font-bold uppercase tracking-widest opacity-80">
+                                        {p.type === 'accommodation' && p.accommodationType ? p.accommodationType : (p.category || p.type)}
+                                      </div>
                                       <h3 className="font-serif text-lg font-semibold leading-tight">
                                         {p.sourceUrl ? (
                                           <a href={p.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="hover:underline">
@@ -749,7 +848,7 @@ export default function App() {
                                   <div className="mb-4">
                                     <div className="flex justify-between items-start mb-2">
                                       <span className="px-2 py-1 bg-sand rounded-lg text-[9px] font-bold uppercase tracking-wider text-ink-soft">
-                                        {p.type.replace("_", " ")}
+                                        {p.type === 'accommodation' && p.accommodationType ? p.accommodationType : p.type.replace("_", " ")}
                                       </span>
                                       <div className="flex items-center gap-1 text-gold">
                                         <Star className="w-3 h-3 fill-current" />

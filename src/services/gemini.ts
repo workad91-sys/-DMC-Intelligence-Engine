@@ -42,7 +42,7 @@ export const geminiService = {
     8. Influencer Discovery: Find influencers based on sector, platform, audience size, content type, location, and engagement metrics.
     9. Neighborhood Mapping: Identify the specific neighborhood for each provider in the city.
 
-    For each provider, provide: name, type, category, description, location, city, neighborhood, country, continent, rating, priceRange, tags, imageUrl, vlogUrl, socialLinks (facebook, googleMaps, instagram, tiktok, youtube, linkedin, twitter), qualityScore (1-10), sentimentScore (1-10), isHiddenGem (boolean), reviews (count and highlights), contactDetails (phone, email, website, address), popularityIndicators (instagramFollowers, tiktokViews, facebookCheckins, youtubeSubscribers, engagementRate), guideProfile (if applicable), sourcePlatform (e.g. "Google Maps", "Instagram", "TikTok"), sourceUrl (direct link to listing/profile), secondaryLinks (array of other direct links like booking, social posts), contactLink (direct reservation/booking/contact page), and for influencers: sector, subSector, platform (array), influenceLevel, contentType (array), engagementRate, avgLikes, avgComments, postFrequency, audienceDemographics, and for private transfers: transferType, vehicleType, capacity, transferOptions.
+    For each provider, provide: name, type, category, description, location, city, neighborhood, country, continent, rating, priceRange, tags, imageUrl, vlogUrl, socialLinks (facebook, googleMaps, instagram, tiktok, youtube, linkedin, twitter), qualityScore (1-10), sentimentScore (1-10), isHiddenGem (boolean), reviews (count and highlights), contactDetails (phone, email, website, address), popularityIndicators (instagramFollowers, tiktokViews, facebookCheckins, youtubeSubscribers, engagementRate), guideProfile (if applicable), sourcePlatform (e.g. "Google Maps", "Instagram", "TikTok"), sourceUrl (direct link to listing/profile), secondaryLinks (array of other direct links like booking, social posts), contactLink (direct reservation/booking/contact page), and for influencers: sector, subSector, platform (array), influenceLevel, contentType (array), engagementRate, avgLikes, avgComments, postFrequency, audienceDemographics, and for private transfers: transferType, vehicleType, capacity, transferOptions, and for accommodations: accommodationType.
     
     Format the output as a JSON array of providers.`;
 
@@ -129,7 +129,7 @@ export const geminiService = {
                 }
               },
               groupType: { type: Type.STRING, enum: ['Individual', 'Couples', 'Family', 'Friends', 'Corporate / Groups'] },
-              accommodationType: { type: Type.STRING, enum: ['Hotel', 'Hostel', 'Resort', 'Cabin', 'Apartment', 'Villa', 'Boutique stay', 'Glamping', 'Guesthouse'] },
+              accommodationType: { type: Type.STRING, enum: ['Hotel', 'Hostel', 'Resort', 'Cabin', 'Apartment', 'Villa', 'Boutique Stay', 'Glamping', 'Guesthouse'] },
               experienceType: { type: Type.STRING, enum: ['Adventure', 'Cultural', 'Gastronomic / Food', 'Wellness', 'Nature', 'Entertainment', 'Educational', 'Luxury', 'Family-friendly'] },
               tourOperatorType: { type: Type.STRING, enum: ['Private tours', 'Group tours', 'Luxury tours', 'Budget tours', 'Adventure tours', 'Cultural tours', 'Eco tours', 'Custom tours'] },
               guideExpertise: { type: Type.STRING, enum: ['Historical expert', 'Cultural expert', 'Adventure guide', 'Food guide', 'Nature guide', 'Photographer guide', 'Language specialist', 'Local insider'] },
@@ -151,7 +151,7 @@ export const geminiService = {
               capacity: { type: Type.STRING },
               transferOptions: { type: Type.ARRAY, items: { type: Type.STRING } }
             },
-            required: ["name", "type", "description", "location", "city", "country", "continent", "rating", "priceRange", "tags", "isHiddenGem", "qualityScore", "sentimentScore"],
+            required: ["name", "type", "description", "location", "city", "neighborhood", "country", "continent", "rating", "priceRange", "tags", "isHiddenGem", "qualityScore", "sentimentScore"],
           },
         },
       },
@@ -223,18 +223,85 @@ export const geminiService = {
   },
 
   async generateGuide(destination: string, type: "destination" | "city"): Promise<string> {
-    const sections = type === "destination" 
-      ? `Overview (geography, culture, history, people), Best time to visit, Entry requirements (visas, etc.), Getting there, Getting around, Currency/Budget, Language, Safety/Health, Cities/Regions list, Landmarks, Natural wonders, Cultural experiences/festivals, Food/Cuisine, Accommodation types, Itinerary suggestions, Responsible travel, Emergency contacts.`
-      : `City overview/history, Neighborhoods breakdown, Top attractions, Museums/Galleries, Parks/Waterfronts, Restaurants/Cafes, Bars/Nightlife, Shopping/Markets, Local transport, Where to stay (by neighborhood), Day trips, Hidden gems, Local etiquette, Accessibility, Practical info, Maps/Orientation, Events.`;
+    const destinationPrompt = `Create an INSPIRATIONAL, high-end Country/Destination travel guide for ${destination}.
+    To be truly effective, this guide must be divided into five core pillars:
 
-    const prompt = `Create an INSPIRATIONAL, high-end ${type} travel guide for ${destination}.
-    Include these sections: ${sections}.
+    1. The Legal & Logistical Essentials
+    - Visa & Entry Requirements: Details on tourist visas, "visa on arrival" policies, and passport validity.
+    - Currency & Banking: Local currency, ATM prevalence, and cash vs. card economy.
+    - Connectivity: Local SIM cards, mobile data coverage, and power plug types/voltage.
+
+    2. Geography & Climate
+    - Regional Overview: Breakdown of distinct areas (coast, mountains, desert, etc.).
+    - Seasonal Weather: Monsoon seasons, winter peaks, humidity.
+    - Best Time to Visit: Recommendations based on weather, festivals, and "shoulder seasons".
+
+    3. Cultural Etiquette & Social Norms
+    - Language: Key phrases and prevalence of English/secondary languages.
+    - Social Graces: Tipping culture, dress codes (religious sites), and offensive gestures.
+    - Holidays & Festivals: Major national holidays affecting closures or prices.
+
+    4. Health, Safety & Security
+    - Vaccinations & Medical: Recommended shots and tap water potability.
+    - Safety Profile: Common travel scams, areas to avoid, and emergency contact numbers.
+    - Insurance Requirements: Mandatory travel/health insurance for entry.
+
+    5. National Transportation
+    - Internal Transit: Reliability of domestic flights, national rail, or long-distance buses.
+    - Driving Laws: IDP requirements and which side of the road to drive on.
+
+    For each major highlight or section, include a placeholder for a photo [PHOTO: description] and a relevant vlog link if possible.
+    Use professional, engaging language suitable for a top-tier DMC.
+    Format as Markdown.`;
+
+    const cityPrompt = `Create a granular, micro-level City Guide for ${destination} designed to transform a visitor from a confused outsider into a confident temporary local.
+    The guide must capture the "Vibe" of the city (fast-paced, laid-back, traditional, etc.) and contain specific, actionable "on-the-ground" information.
+    
+    Include the following sections EXACTLY:
+    
+    1. Neighborhood Breakdowns
+    - District Personalities: Summary of distinct "villages" (historic, trendy, family-friendly, gritty).
+    - Where to Stay: Recommendations based on interests (e.g., shopping vs. sightseeing).
+    
+    2. Local Transit & Navigation
+    - Public Transport Manual: How to buy tickets, apps to download (Citymapper, etc.), how the system works.
+    - Walkability: Is it best on foot or are distances deceptive?
+    - Ride-sharing & Taxis: Local apps (Uber, Bolt, Grab) and street-hailing safety/norms.
+    
+    3. Top Sights vs. Hidden Gems
+    - The Icons: Essential tips for major attractions (e.g., "Book tickets 3 weeks in advance").
+    - Off-the-Beaten-Path: Local parks, quiet galleries, unique viewpoints without tour buses.
+    
+    4. Food, Drink & Nightlife
+    - Dining Scene: Where to find the signature dish, best street food, and high-end dining.
+    - High-Vibe Late-Night Alternatives (Replacing traditional Nightlife):
+      * Non-Alcoholic Rooftops: Observation decks, museum terraces, rooftop juice bars, "dry" lounges with panoramic views.
+      * Live Music Venues: Acoustic lounges, jazz cellars with strong "mocktail" programs, open-air amphitheaters.
+      * Late-Night Cultural Hubs: Art galleries with evening hours, planetariums, illuminated botanical gardens.
+      * Alcohol-Free Policy: Explicit confirmation for each venue that it is "dry" or has a sophisticated, safe environment for those avoiding alcohol/drugs.
+      
+    5. Dedicated Specialty Coffee Section
+    - Organized by neighborhood.
+    - For EACH Neighborhood listed, provide EXACTLY 5 shops:
+      * The "Purist" Shop: Single-origin pour-overs and technical brewing.
+      * The "Work-From-Home" Hub: High-speed Wi-Fi, ample seating, community vibe.
+      * The Architect’s Pick: Chosen for interior design or unique building.
+      * The Roastery: Beans roasted on-site, freshest experience.
+      * The Local Secret: Hole-in-the-wall or window-service spot known only to residents.
+      
+    6. Practical Local Knowledge
+    - Safety Zones: Specific streets/areas to be cautious in after dark.
+    - Tipping & Pricing: Tipping expectations, bargaining norms.
+    - Opening Hours: Unique local quirks (siestas, closed days).
+    
     For each major highlight or food experience, include a placeholder for a photo [PHOTO: description] and a relevant vlog link if possible.
     Use professional, engaging language suitable for a top-tier DMC.
     Format as Markdown.`;
 
+    const prompt = type === "destination" ? destinationPrompt : cityPrompt;
+
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.1-pro-preview",
       contents: prompt,
       config: {
         tools: [{ googleSearch: {} }],
