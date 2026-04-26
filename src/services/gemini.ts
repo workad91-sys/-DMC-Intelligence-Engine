@@ -129,7 +129,7 @@ export const geminiService = {
                 }
               },
               groupType: { type: Type.STRING, enum: ['Individual', 'Couples', 'Family', 'Friends', 'Corporate / Groups'] },
-              accommodationType: { type: Type.STRING, enum: ['Hotel', 'Hostel', 'Resort', 'Cabin', 'Apartment', 'Villa', 'Boutique Stay', 'Glamping', 'Guesthouse'] },
+              accommodationType: { type: Type.STRING, enum: ['Hotel', 'Hostel', 'Resort', 'Cabin', 'Apartment', 'Villa', 'Boutique Stay', 'Glamping', 'Guesthouse', 'Hacienda'] },
               experienceType: { type: Type.STRING, enum: ['Adventure', 'Cultural', 'Gastronomic / Food', 'Wellness', 'Nature', 'Entertainment', 'Educational', 'Luxury', 'Family-friendly'] },
               tourOperatorType: { type: Type.STRING, enum: ['Private tours', 'Group tours', 'Luxury tours', 'Budget tours', 'Adventure tours', 'Cultural tours', 'Eco tours', 'Custom tours'] },
               guideExpertise: { type: Type.STRING, enum: ['Historical expert', 'Cultural expert', 'Adventure guide', 'Food guide', 'Nature guide', 'Photographer guide', 'Language specialist', 'Local insider'] },

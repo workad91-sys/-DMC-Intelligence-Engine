@@ -55,7 +55,7 @@ export interface Provider {
   };
   // New Filter Fields
   groupType?: 'Individual' | 'Couples' | 'Family' | 'Friends' | 'Corporate / Groups';
-  accommodationType?: 'Hotel' | 'Hostel' | 'Resort' | 'Cabin' | 'Apartment' | 'Villa' | 'Boutique Stay' | 'Glamping' | 'Guesthouse';
+  accommodationType?: 'Hotel' | 'Hostel' | 'Resort' | 'Cabin' | 'Apartment' | 'Villa' | 'Boutique Stay' | 'Glamping' | 'Guesthouse' | 'Hacienda';
   experienceType?: 'Adventure' | 'Cultural' | 'Gastronomic / Food' | 'Wellness' | 'Nature' | 'Entertainment' | 'Educational' | 'Luxury' | 'Family-friendly';
   tourOperatorType?: 'Private tours' | 'Group tours' | 'Luxury tours' | 'Budget tours' | 'Adventure tours' | 'Cultural tours' | 'Eco tours' | 'Custom tours';
   guideExpertise?: 'Historical expert' | 'Cultural expert' | 'Adventure guide' | 'Food guide' | 'Nature guide' | 'Photographer guide' | 'Language specialist' | 'Local insider';
